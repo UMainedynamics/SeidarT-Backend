@@ -226,15 +226,26 @@ contains
         ! Initialize the source 
         select case (trim(source%type))
         case('ac')
-            init_source_weight_drop()
+            init_source_weight_drop(source, source%x, source%y, source%z, force_magnitude, &
+                                       impact_azimuth_deg, impact_dip_deg, &
+                                       F_spec, freq_spec, n_spec, &
+                                       n_steps, dt, grid, domain_dx, domain_dy, domain_dz)
         case('tnt')
-            init_source_explosive()     
+            init_source_explosive(src, xs, ys, zs, M0, &
+                                     F_spec, freq_spec, n_spec, &
+                                     n_steps, dt, grid, domain_dx, domain_dy, domain_dz)     
         case('dc')
-            init_source_double_couple() 
+            init_source_double_couple(src, xs, ys, zs, M0, strike_deg, dip_deg, rake_deg, &
+                                         F_spec, freq_spec, n_spec, &
+                                         n_steps, dt, grid, domain_dx, domain_dy, domain_dz) 
         case('clvd')
-            init_source_clvd()          
+            init_source_clvd(src, xs, ys, zs, M0, axis_azimuth_deg, axis_plunge_deg, &
+                                F_spec, freq_spec, n_spec, &
+                                n_steps, dt, grid, domain_dx, domain_dy, domain_dz)          
         case('pw')
-            init_source_plane_wave()
+            init_source_plane_wave(src, nx, ny, nz, dx, dy, dz, cpml_nodes, &
+                                      c_background, prop_azimuth_deg, prop_dip_deg, pol_type, &
+                                      F_spec, freq_spec, n_spec, n_steps, dt)
         end select 
         
         ! ------------------------------------------------------------------------

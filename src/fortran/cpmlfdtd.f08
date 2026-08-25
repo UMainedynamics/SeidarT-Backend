@@ -180,8 +180,8 @@ module cpmlfdtd
         
         ! ------------------------ Assign some constants -----------------------
         
-        isource = source%xind + domain%cpml
-        jsource = source%zind + domain%cpml
+        isource = source%xind + domain%npml
+        jsource = source%zind + domain%npml
     
         ! ================================ LOAD SOURCE =========================
         srcxx(:) = 0.0_real64
@@ -191,11 +191,11 @@ module cpmlfdtd
         srcz(:) = 0.0_real64
         
         if ( is_plane_wave_source(source%source_type) ) then 
-            XMIN = domain%dx * (1 + domain%cpml)
-            XMAX = domain%dx * (domain%nx - domain%cpml)
+            XMIN = domain%dx * (1 + domain%npml)
+            XMAX = domain%dx * (domain%nx - domain%npml)
             XMID = 0.50_real64 * (XMIN + XMAX)
-            ZMIN = domain%dz * (1 + domain%cpml)
-            ZMAX = domain%dz * (domain%nz - domain%cpml)
+            ZMIN = domain%dz * (1 + domain%npml)
+            ZMAX = domain%dz * (domain%nz - domain%npml)
             ZMID = 0.50_real64 * (ZMIN + ZMAX)
 
             call direction_polarization_vector( source%x_z_rotation, &
@@ -224,10 +224,10 @@ module cpmlfdtd
                 ZLOC = ZMAX
             endif
 
-            i_min = domain%cpml + 2
-            i_max = domain%nx - domain%cpml - 1
-            j_min = domain%cpml + 2
-            j_max = domain%nz - domain%cpml - 1
+            i_min = domain%npml + 2
+            i_max = domain%nx - domain%npml - 1
+            j_min = domain%npml + 2
+            j_max = domain%nz - domain%npml - 1
 
             call array_eigenvalues4_2(c11, c13, c15, c33, c35, c55, &
                                       eig_array, nx, nz)
@@ -291,8 +291,8 @@ module cpmlfdtd
         memory_dsigmaxz_dz(:,:) = 0.0_real64
         
         ! ======================== I/O Setup ========================
-        call setup_io_params_2d(nx, nz, domain%cpml, block_output, steps_per_block, legacy_output)
-        if (block_output) call init_io_2d(nx, nz, domain%cpml, steps_per_block)
+        call setup_io_params_2d(nx, nz, domain%npml, block_output, steps_per_block, legacy_output)
+        if (block_output) call init_io_2d(nx, nz, domain%npml, steps_per_block)
         block_count = 0
         
         !---
@@ -831,8 +831,8 @@ module cpmlfdtd
         call material_rw2('gamma_xy.dat', gamma_xy, .TRUE.)
 
         ! ======================== Constants ========================
-        isource = source%xind + domain%cpml
-        ksource = source%zind + domain%cpml
+        isource = source%xind + domain%npml
+        ksource = source%zind + domain%npml
 
         ! ======================== Load Source ========================
         srcxx = 0.0_real64; srcxy = 0.0_real64; srcxz = 0.0_real64
@@ -840,11 +840,11 @@ module cpmlfdtd
         srcx = 0.0_real64;  srcy = 0.0_real64;  srcz = 0.0_real64
 
         if ( is_plane_wave_source(source%source_type) ) then
-            XMIN = domain%dx * (1 + domain%cpml)
-            XMAX = domain%dx * (domain%nx - domain%cpml)
+            XMIN = domain%dx * (1 + domain%npml)
+            XMAX = domain%dx * (domain%nx - domain%npml)
             XMID = 0.50_real64 * (XMIN + XMAX)
-            ZMIN = domain%dz * (1 + domain%cpml)
-            ZMAX = domain%dz * (domain%nz - domain%cpml)
+            ZMIN = domain%dz * (1 + domain%npml)
+            ZMAX = domain%dz * (domain%nz - domain%npml)
             ZMID = 0.50_real64 * (ZMIN + ZMAX)
 
             call direction_polarization_vector( source%x_z_rotation, &
@@ -861,10 +861,10 @@ module cpmlfdtd
             if ( active(5) ) then; r0(3) = ZMIN; ZLOC = ZMIN; endif
             if ( active(6) ) then; r0(3) = ZMAX; ZLOC = ZMAX; endif
 
-            i_min = domain%cpml + 2
-            i_max = domain%nx - domain%cpml - 1
-            k_min = domain%cpml + 2
-            k_max = domain%nz - domain%cpml - 1
+            i_min = domain%npml + 2
+            i_max = domain%nx - domain%npml - 1
+            k_min = domain%npml + 2
+            k_max = domain%nz - domain%npml - 1
 
             call array_eigenvalues4_25(c11, c12, c13, c14, c15, c16, &
                                        c22, c23, c24, c25, c26, &
@@ -938,8 +938,8 @@ module cpmlfdtd
         call array_averaging2d(rhozz, density_code, '-j')
 
         ! ======================== I/O Setup ========================
-        call setup_io_params_2d(nx, nz, domain%cpml, block_output, steps_per_block, legacy_output)
-        if (block_output) call init_io_2d(nx, nz, domain%cpml, steps_per_block)
+        call setup_io_params_2d(nx, nz, domain%npml, block_output, steps_per_block, legacy_output)
+        if (block_output) call init_io_2d(nx, nz, domain%npml, steps_per_block)
         block_count = 0
         ! ======================== Time Loop ========================
         velocnorm = 0.0_real64
@@ -1569,9 +1569,9 @@ module cpmlfdtd
         call material_rw3('gamma_xy.dat', gamma_xy, .TRUE.)
     
         ! ------------------------ Assign some constants -----------------------
-        isource = source%xind + domain%cpml
-        jsource = source%yind + domain%cpml
-        ksource = source%zind + domain%cpml
+        isource = source%xind + domain%npml
+        jsource = source%yind + domain%npml
+        ksource = source%zind + domain%npml
 
         ! ================================ LOAD SOURCE ================================
         srcxx(:) = 0.0_real64
@@ -1585,14 +1585,14 @@ module cpmlfdtd
         srcz(:) = 0.0_real64
         
         if ( is_plane_wave_source(source%source_type) ) then
-            XMIN = domain%dx * (1 + domain%cpml)
-            XMAX = domain%dx * (domain%nx - domain%cpml)
+            XMIN = domain%dx * (1 + domain%npml)
+            XMAX = domain%dx * (domain%nx - domain%npml)
             XMID = 0.50_real64 * (XMIN + XMAX)
-            YMIN = domain%dy * (1 + domain%cpml)
-            YMAX = domain%dy * (domain%ny - domain%cpml)
+            YMIN = domain%dy * (1 + domain%npml)
+            YMAX = domain%dy * (domain%ny - domain%npml)
             YMID = 0.50_real64 * (YMIN + YMAX)
-            ZMIN = domain%dz * (1 + domain%cpml)
-            ZMAX = domain%dz * (domain%nz - domain%cpml)
+            ZMIN = domain%dz * (1 + domain%npml)
+            ZMAX = domain%dz * (domain%nz - domain%npml)
             ZMID = 0.50_real64 * (ZMIN + ZMAX)
 
             call direction_polarization_vector( source%x_z_rotation, &
@@ -1630,12 +1630,12 @@ module cpmlfdtd
                 ZLOC = ZMAX
             endif
 
-            i_min = domain%cpml + 2
-            i_max = domain%nx - domain%cpml - 1
-            j_min = domain%cpml + 2
-            j_max = domain%ny - domain%cpml - 1
-            k_min = domain%cpml + 2
-            k_max = domain%nz - domain%cpml - 1
+            i_min = domain%npml + 2
+            i_max = domain%nx - domain%npml - 1
+            j_min = domain%npml + 2
+            j_max = domain%ny - domain%npml - 1
+            k_min = domain%npml + 2
+            k_max = domain%nz - domain%npml - 1
 
             call array_eigenvalues4_3(c11, c12, c13, c14, c15, c16, &
                                       c22, c23, c24, c25, c26, &
@@ -2474,16 +2474,16 @@ module cpmlfdtd
         
         ! ------------------------ Assign some constants -----------------------
         ! Assign the source location indices
-        isource = source%xind + domain%cpml
-        jsource = source%zind + domain%cpml
+        isource = source%xind + domain%npml
+        jsource = source%zind + domain%npml
 
         ! ================================ LOAD SOURCE ================================
         if ( source%source_type == 'pw' ) then 
-            XMIN = domain%dx * (1 + domain%cpml) 
-            XMAX = domain%dx * ( domain%nx - domain%cpml) !2*cpml was added in python so we have to correct. 
+            XMIN = domain%dx * (1 + domain%npml) 
+            XMAX = domain%dx * ( domain%nx - domain%npml) !2*cpml was added in python so we have to correct. 
             XMID = 0.50_real64 * (XMIN + XMAX)
-            ZMIN = domain%dz * (1 + domain%cpml) 
-            ZMAX = domain%dz * (domain%nz - domain%cpml)
+            ZMIN = domain%dz * (1 + domain%npml) 
+            ZMAX = domain%dz * (domain%nz - domain%npml)
             ZMID = 0.50_real64 * (ZMIN + ZMAX)
             call direction_polarization_vector( source%x_z_rotation, &
                                                 source%x_y_rotation, &
@@ -2509,10 +2509,10 @@ module cpmlfdtd
                 r0(3) = ZMAX
                 ZLOC = ZMAX
             endif
-            i_min = domain%cpml + 2
-            i_max = domain%nx - domain%cpml - 1
-            k_min = domain%cpml + 2
-            k_max = domain%nz - domain%cpml - 1
+            i_min = domain%npml + 2
+            i_max = domain%nx - domain%npml - 1
+            k_min = domain%npml + 2
+            k_max = domain%nz - domain%npml - 1
             
             call array_eigenvalues2_2(eps11, eps13, eps33, eig_array, nx, nz)
             eps_r_min = minval(eig_array)
@@ -2589,8 +2589,8 @@ module cpmlfdtd
         !---  beginning of time loop
         !---
         ! ======================== I/O Setup ========================
-        call setup_io_params_2d(nx, nz, domain%cpml, block_output, steps_per_block, legacy_output)
-        if (block_output) call init_io_2d(nx, nz, domain%cpml, steps_per_block)
+        call setup_io_params_2d(nx, nz, domain%npml, block_output, steps_per_block, legacy_output)
+        if (block_output) call init_io_2d(nx, nz, domain%npml, steps_per_block)
         block_count = 0
         
         Ex_old = Ex 
@@ -2986,8 +2986,8 @@ module cpmlfdtd
 
         ! ------------------------ Assign some constants -----------------------
         ! Assign the source location indices
-        isource = source%xind + domain%cpml
-        ksource = source%zind + domain%cpml
+        isource = source%xind + domain%npml
+        ksource = source%zind + domain%npml
 
         ! Define the 
         ! DT = minval( (/dx, dy, dz/) )/ ( 2.0d0 * Clight/ sqrt( minval( (/ eps11, eps22, eps33 /) ) ) )
@@ -3006,14 +3006,14 @@ module cpmlfdtd
         
         ! ================================ LOAD SOURCE ================================
         if ( source%source_type == 'pw' ) then 
-            XMIN = domain%dx * (1 + domain%cpml) 
-            XMAX = domain%dx * ( domain%nx - domain%cpml) !2*cpml was added in python so we have to correct. 
+            XMIN = domain%dx * (1 + domain%npml) 
+            XMAX = domain%dx * ( domain%nx - domain%npml) !2*cpml was added in python so we have to correct. 
             XMID = 0.50_real64 * (XMIN + XMAX)
-            YMIN = domain%dy * (1 + domain%cpml)
-            YMAX = domain%dy * ( domain%ny - domain%cpml)
+            YMIN = domain%dy * (1 + domain%npml)
+            YMAX = domain%dy * ( domain%ny - domain%npml)
             YMID = 0.50_real64 * (YMIN + YMAX)
-            ZMIN = domain%dz * (1 + domain%cpml) 
-            ZMAX = domain%dz * (domain%nz - domain%cpml)
+            ZMIN = domain%dz * (1 + domain%npml) 
+            ZMAX = domain%dz * (domain%nz - domain%npml)
             ZMID = 0.50_real64 * (ZMIN + ZMAX)
             call direction_polarization_vector( source%x_z_rotation, &
                                                 source%x_y_rotation, &
@@ -3049,12 +3049,12 @@ module cpmlfdtd
                 ZLOC = ZMAX
             endif
 
-            i_min = domain%cpml + 3
-            i_max = domain%nx - domain%cpml - 2
-            j_min = domain%cpml + 3 
-            j_max = domain%ny - domain%cpml - 2
-            k_min = domain%cpml + 3 
-            k_max = domain%nz - domain%cpml - 2
+            i_min = domain%npml + 3
+            i_max = domain%nx - domain%npml - 2
+            j_min = domain%npml + 3 
+            j_max = domain%ny - domain%npml - 2
+            k_min = domain%npml + 3 
+            k_max = domain%nz - domain%npml - 2
             
             call array_eigenvalues2_25(eps11, eps12, eps13, eps22, eps23, eps33, eig_array, nx, nz)
             eps_r_min = minval(eig_array)
@@ -3145,8 +3145,8 @@ module cpmlfdtd
         Ez_old = Ez
         
         ! Initialize the block count 
-        call setup_io_params_2d(nx, nz, domain%cpml, block_output, steps_per_block, legacy_output)
-        if (block_output) call init_io_2d(nx, nz, domain%cpml, steps_per_block) 
+        call setup_io_params_2d(nx, nz, domain%npml, block_output, steps_per_block, legacy_output)
+        if (block_output) call init_io_2d(nx, nz, domain%npml, steps_per_block) 
         block_count = 0
         
         ! Reset velocnorm before the time loop
@@ -3617,9 +3617,9 @@ module cpmlfdtd
 
         ! ------------------------ Assign some constants -----------------------
         ! Assign the source location indices
-        isource = source%xind + domain%cpml
-        jsource = source%yind + domain%cpml
-        ksource = source%zind + domain%cpml
+        isource = source%xind + domain%npml
+        jsource = source%yind + domain%npml
+        ksource = source%zind + domain%npml
 
         ! Define the 
         ! DT = minval( (/dx, dy, dz/) )/ ( 2.0d0 * Clight/ sqrt( minval( (/ eps11, eps22, eps33 /) ) ) )
@@ -3644,14 +3644,14 @@ module cpmlfdtd
         ! ================================ LOAD SOURCE ================================
 
         if ( source%source_type == 'pw' ) then
-            XMIN = domain%dx * (1 + domain%cpml)
-            XMAX = domain%dx * (domain%nx - domain%cpml)
+            XMIN = domain%dx * (1 + domain%npml)
+            XMAX = domain%dx * (domain%nx - domain%npml)
             XMID = 0.50_real64 * (XMIN + XMAX)
-            YMIN = domain%dy * (1 + domain%cpml)
-            YMAX = domain%dy * (domain%ny - domain%cpml)
+            YMIN = domain%dy * (1 + domain%npml)
+            YMAX = domain%dy * (domain%ny - domain%npml)
             YMID = 0.50_real64 * (YMIN + YMAX)
-            ZMIN = domain%dz * (1 + domain%cpml)
-            ZMAX = domain%dz * (domain%nz - domain%cpml)
+            ZMIN = domain%dz * (1 + domain%npml)
+            ZMAX = domain%dz * (domain%nz - domain%npml)
             ZMID = 0.50_real64 * (ZMIN + ZMAX)
 
             call direction_polarization_vector( source%x_z_rotation, &
@@ -3689,12 +3689,12 @@ module cpmlfdtd
                 ZLOC = ZMAX
             endif
 
-            i_min = domain%cpml + 3
-            i_max = domain%nx - domain%cpml - 2
-            j_min = domain%cpml + 3
-            j_max = domain%ny - domain%cpml - 2
-            k_min = domain%cpml + 3
-            k_max = domain%nz - domain%cpml - 2
+            i_min = domain%npml + 3
+            i_max = domain%nx - domain%npml - 2
+            j_min = domain%npml + 3
+            j_max = domain%ny - domain%npml - 2
+            k_min = domain%npml + 3
+            k_max = domain%nz - domain%npml - 2
 
             call array_eigenvalues2_3(eps11, eps12, eps13, eps22, eps23, eps33, &
                                       eig_array, nx, ny, nz)
@@ -4227,8 +4227,8 @@ module cpmlfdtd
         
     !     ! ------------------------ Assign some constants -----------------------
         
-    !     isource = source%xind + domain%cpml
-    !     jsource = source%zind + domain%cpml
+    !     isource = source%xind + domain%npml
+    !     jsource = source%zind + domain%npml
     
     !     ! ================================ LOAD SOURCE =========================
     
