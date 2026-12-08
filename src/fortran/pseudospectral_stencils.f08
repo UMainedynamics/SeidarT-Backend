@@ -3,8 +3,9 @@ module pseudospectral_stencils
     implicit none
     
     public :: elastic2_rk4, elastic25_rk4, elastic3_rk4, &
+              explicit_constitutive_kernel2_rk4, &
               explicit_constitutive_kernel3_rk4, &
-              implicit_drag_kernel3, &
+              implicit_drag_kernel2, implicit_drag_kernel3, &
               explicit_em_kernel3_rk4, &
               implicit_em_conduction, &
               electrokinetic_current_kernel
