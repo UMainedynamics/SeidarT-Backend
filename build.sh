@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # -----------------------------------------------------------------------------
 user_defined_builddir=false
 openmp_compile=false
@@ -119,7 +121,7 @@ echo "Using GFortran from $FC"
 #                                           -finit-real=snan -finit-integer=0 \
 #                                           -Wall"
 # else
-LIBFLAGS="-ljsonfortran -llapack -lblas -lzstd"
+LIBFLAGS="-ljsonfortran -llapack -lblas -lzstd -lfftw3"
 FFLAGS="-cpp -I${INCLUDE_PATH} -L${LIB_PATH} -O3 -march=native -funroll-loops -ffast-math -ffp-contract=fast -fomit-frame-pointer -fPIC -Wall"
 # fi 
 
@@ -160,6 +162,11 @@ SOURCES="$SRC_DIR/constants.f08 \
          $SRC_DIR/plane_wave_source.f08 \
          $SRC_DIR/tensor_operations.f08 \
          $SRC_DIR/cpmlfdtd.f08 \
+         $SRC_DIR/pseudospectral_stencils.f08 \
+         $SRC_DIR/absorbing_boundary.f08 \
+         $SRC_DIR/pseudospectralfdtd.f08 \
+         $SRC_DIR/source.f08 \
+         $SRC_DIR/imex.f08 \
          $SRC_DIR/main.f08"
 EXECUTABLE="seidartfdtd-$os-$arch"
 
@@ -187,11 +194,19 @@ $FC $BASE_FLAGS -c src/fortran/tensor_operations.f08 -o build/tensor_operations.
 echo "Step 3: Compiling Solver and Physics..."
 $FC $BASE_FLAGS -c src/fortran/plane_wave_source.f08 -o build/plane_wave_source.o
 $FC $BASE_FLAGS -c src/fortran/cpmlfdtd.f08 -o build/cpmlfdtd.o
+$FC $BASE_FLAGS -c src/fortran/pseudospectral_stencils.f08 -o build/pseudospectral_stencils.o
+$FC $BASE_FLAGS -c src/fortran/absorbing_boundary.f08 -o build/absorbing_boundary.o
+$FC $BASE_FLAGS -c src/fortran/source.f08 -o build/source.o
+$FC $BASE_FLAGS -c src/fortran/spectral_operators.f08 -o build/spectral_operators.o
+$FC $BASE_FLAGS -c src/fortran/pseudospectralfdtd.f08 -o build/pseudospectralfdtd.o
+$FC $BASE_FLAGS -c src/fortran/imex.f08 -o build/imex.o
 $FC $BASE_FLAGS -c src/fortran/main.f08 -o build/main.o
 
 echo "Step 4: Linking everything..."
-$FC build/*.o -o "$EXECUTABLE" \
-    $FFLAGS -L"$LIB_PATH" $LIBFLAGS > compile_output.txt 2>&1
+$FC build/*.o -L"$LIB_PATH" $LIBFLAGS $ICONV \
+    -o "$EXECUTABLE" > compile_output.txt 2>&1
+# $FC build/*.o -o "$EXECUTABLE" \
+#     $FFLAGS -L"$LIB_PATH" $LIBFLAGS > compile_output.txt 2>&1
 
 # ------
 
@@ -217,5 +232,6 @@ echo "Build and installation complete. Executable is located in $BIN_PATH."
 if [[ "$clean" = true ]]; then
     echo "Cleaning up intermediate files..."
 	rm -f $EXECUTABLE *.o *.mod
+  rm -rf build *.o *.mod
 	echo "Cleanup complete."
 fi

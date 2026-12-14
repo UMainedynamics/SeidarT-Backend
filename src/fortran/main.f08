@@ -94,7 +94,7 @@ program main
     case default
         print *, 'Error: invalid density_method "', density_method, '".'
         print *, '       Must be one of: harmonic, geometric, arithmetic, none'
-        stop
+        error stop
     end select
     
     

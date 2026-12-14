@@ -1,8 +1,11 @@
-/home/peridotite/miniconda3/envs/seidart/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: build/main.o: in function `MAIN__':
-main.f08:(.text+0x61d): undefined reference to `biot_poroviscoelasticity3_'
-/home/peridotite/miniconda3/envs/seidart/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: main.f08:(.text+0x771): undefined reference to `biot_poroviscoelasticity25_'
-/home/peridotite/miniconda3/envs/seidart/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: main.f08:(.text+0x886): undefined reference to `biot_poroviscoelasticity2_'
-/home/peridotite/miniconda3/envs/seidart/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: main.f08:(.text+0x9e1): undefined reference to `seismic25_pseudospectral_rk4_'
-/home/peridotite/miniconda3/envs/seidart/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: main.f08:(.text+0xcab): undefined reference to `seismic3_pseudospectral_rk4_'
-/home/peridotite/miniconda3/envs/seidart/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: main.f08:(.text+0xcb5): undefined reference to `seismic2_pseudospectral_rk4_'
-collect2: error: ld returned 1 exit status
+Include path is set to /home/peridotite/miniconda3/envs/seidart/include
+Library path is set to /home/peridotite/miniconda3/envs/seidart/lib
+Listed files and directories in the include path
+Listed files and directories in the library path
+Install path is set to /home/peridotite/miniconda3/envs/seidart/bin
+Using GFortran from /home/peridotite/miniconda3/envs/seidart/bin/gfortran
+Compute mode is set to serial
+Compiling the SeidarT CPML FDTD executable...
+Step 1: Compiling Base Modules...
+Step 2: Compiling IO and Utilities...
+Step 3: Compiling Solver and Physics...
