@@ -162,6 +162,7 @@ contains
       py = cos(dip_rad) * cos(az_rad)
       pz = sin(dip_rad)
       src%p_dir = (/ px, py, pz /)
+      src%c_phase = c_background
 
       ! Polarization vectors
       select case (trim(pol_type))

@@ -2,6 +2,13 @@
 
 set -e
 
+cleanup() {
+    echo "Cleaning up intermediate files..."
+    rm -rf build
+    rm -f "$EXECUTABLE" *.o *.mod
+    echo "Cleanup complete."
+}
+
 # -----------------------------------------------------------------------------
 user_defined_builddir=false
 openmp_compile=false
@@ -126,8 +133,10 @@ FFLAGS="-cpp -I${INCLUDE_PATH} -L${LIB_PATH} -O3 -march=native -funroll-loops -f
 # fi 
 
 # OpenMP support (optional)
+LINK_FLAGS=""
 if [[ "$openmp_compile" = true ]]; then
     FFLAGS="$FFLAGS -fopenmp"
+    LINK_FLAGS="-fopenmp"
 fi
 
 case "$compute_mode" in
@@ -210,8 +219,9 @@ $FC build/*.o -L"$LIB_PATH" $LIBFLAGS $ICONV \
 
 # ------
 
-if [[ $? -ne 0 ]]; then
-    echo "Compilation failed. Check compile_output.txt for details."
+if ! $FC build/*.o $LINK_FLAGS -L"$LIB_PATH" $LIBFLAGS $ICONV \
+        -o "$EXECUTABLE" > compile_output.txt 2>&1; then
+    echo "Linking failed. Check compile_output.txt for details."
     cat compile_output.txt
     exit 1
 fi
@@ -219,6 +229,7 @@ fi
 # If debug mode, exit after successful build
 if [[ "$debug" = true ]]; then
     echo "Debug build complete; skipping installation."
+    [[ "$clean" = true ]] && cleanup
     exit 0
 fi
 
@@ -228,10 +239,7 @@ echo "Moving the executable to $BIN_PATH..."
 mv "$EXECUTABLE" "$BIN_PATH/seidartfdtd" || exit 1
 
 echo "Build and installation complete. Executable is located in $BIN_PATH."
-
 if [[ "$clean" = true ]]; then
-    echo "Cleaning up intermediate files..."
-	rm -f $EXECUTABLE *.o *.mod
-  rm -rf build *.o *.mod
-	echo "Cleanup complete."
+    cleanup
 fi
+

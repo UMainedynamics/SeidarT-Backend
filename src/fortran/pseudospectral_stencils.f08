@@ -253,11 +253,11 @@ contains
 
             ! Stress Rates C = [c11,c13,c15,c33,c35,c55]
             T(3, i,k) =  (  C(1,i,k) * exx +  C(2,i,k) * ezz +  &
-               C(3,i,k) * gxz ) - Q(3,i,k)
+               C(3,i,k) * gxz ) - Q(8,i,k)
             T(4, i,k) =  (  C(2,i,k) * exx + C(4,i,k) * ezz + &
-               C(5,i,k) * gxz ) - Q(4,i,k)
+               C(5,i,k) * gxz ) - Q(9,i,k)
             T(5, i,k) =  (  C(3,i,k) * exx + C(5,i,k) * ezz + &
-               C(6,i,k) * gxz ) - Q(5,i,k)
+               C(6,i,k) * gxz ) - Q(10,i,k)
 
 
             ! Fluid Acceleration
@@ -456,7 +456,7 @@ contains
             bw_z = bxz * wx + bzz * wz
 
             Q_out(1, i,k) = Q_star(1, i,k) + (alpha / density_s(i,k) ) * bw_x
-            Q_out(2, i,k) = Q_star(3, i,k) + (alpha / density_s(i,k) ) * bw_z
+            Q_out(2, i,k) = Q_star(2, i,k) + (alpha / density_s(i,k) ) * bw_z
 
             Q_out(6, i,k) = Q_star(6, i,k) - (alpha / eff_rho_f ) * bw_x
             Q_out(7, i,k) = Q_star(7, i,k) - (alpha / eff_rho_f ) * bw_z

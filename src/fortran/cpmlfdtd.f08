@@ -721,7 +721,7 @@ subroutine seismic25(domain, source)
    real(real64) :: p(3), ehat(3), r(3), r0(3), Vvec(3), strain_vec(6)
    real(real64), allocatable :: eig_array(:,:,:)
    logical :: active(6)
-   integer :: i_min, i_max, k_min, k_max
+   integer :: i_min = 0, i_max = 0, k_min = 0, k_max = 0
    real(real64) :: XMIN=0.0_real64, XMAX=0.0_real64, XMID=0.0_real64
    real(real64) :: ZMIN=0.0_real64, ZMAX=0.0_real64, ZMID=0.0_real64
    real(real64) :: XLOC=0.0_real64, ZLOC=0.0_real64
