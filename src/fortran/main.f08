@@ -96,6 +96,10 @@ program main
       error stop
    end select
 
+   if (trim(domain%numerical_model) == 'imex') then
+      seismic = .false.
+      biot = .true.
+   end if
 
    !----------------------------------------------------------------------
    ! dispatch to the correct solver
