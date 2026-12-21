@@ -2,14 +2,20 @@ module spectral_operators
 
     use iso_c_binding
     use iso_fortran_env, only: real64
-    use constants
+    use seidart_types, only: spectral_grid_t
+
     
     implicit none
     include 'fftw3.f03'
-    public :: init_spectral_grid, free_spectral_grid, grad3d 
+    public :: spectral_grid_t, init_spectral_grid, free_spectral_grid
+    public :: grad, grad2d, grad3d, grad2d_complex 
+    
+    interface grad
+        module procedure grad2d
+        module procedure grad3d
+    end interface grad
     
     ! -------------------------------------------------------------------------
-    
     contains
     
     subroutine init_spectral_grid(grid, domain)
@@ -55,7 +61,66 @@ module spectral_operators
     end subroutine init_spectral_grid
 
     ! -------------------------------------------------------------------------
-    subroutine grad3d(grid, domain, F, dF_dx, dF_dy, dF_dz)
+    subroutine grad2d(grid, F, dF_dx, dF_dz)
+        
+        type(spectral_grid_t), intent(inout) :: grid 
+        real(real64), intent(inout) :: F(grid%nx, grid%nz)
+        real(real64), intent(out)   :: dF_dx(grid%nx, grid%nz)
+        real(real64), intent(out)   :: dF_dz(grid%nx, grid%nz)
+        
+        complex(real64), parameter :: imag_unit = (0.0_real64, 1.0_real64)
+        integer :: i, k
+        
+        ! 1. Forward FFT (2D real array F mapped into 3D grid%F_hat)
+        call fftw_execute_dft_r2c(grid%plan_fwd, F, grid%F_hat)
+        
+        ! 2. Compute spectral derivatives with y index fixed to 1
+        !$omp parallel do collapse(2) private(i, k) 
+        do k = 1, grid%nz
+            do i = 1, grid%nkx
+                grid%dFx_hat(i, 1, k) = (imag_unit * grid%kx(i) * &
+                        grid%inv_n_total) * grid%F_hat(i, 1, k)
+                grid%dFz_hat(i, 1, k) = (imag_unit * grid%kz(k) * &
+                        grid%inv_n_total) * grid%F_hat(i, 1, k)
+            end do
+        end do
+        !$omp end parallel do
+        
+        ! 3. Backward FFT to real space (2D output arrays)
+        call fftw_execute_dft_c2r(grid%plan_bwd_x, grid%dFx_hat, dF_dx)
+        call fftw_execute_dft_c2r(grid%plan_bwd_z, grid%dFz_hat, dF_dz)
+        
+    end subroutine grad2d
+    
+    ! -------------------------------------------------------------------------
+    subroutine grad2d_complex(grid, F, dF_dx, dF_dz)
+
+        type(spectral_grid_t), intent(inout) :: grid
+
+        complex(real64), intent(in) :: F(grid%nx, grid%nz)
+        complex(real64), intent(out) :: dF_dx(grid%nx, grid%nz)
+        complex(real64), intent(out) :: dF_dz(grid%nx, grid%nz)
+
+        real(real64) :: work(grid%nx, grid%nz)
+        real(real64) :: gx(grid%nx, grid%nz)
+        real(real64) :: gz(grid%nx, grid%nz)
+
+        work = real(F, kind=real64)
+        call grad2d(grid, work, gx, gz)
+
+        dF_dx = cmplx(gx, 0.0_real64, kind=real64)
+        dF_dz = cmplx(gz, 0.0_real64, kind=real64)
+
+        work = aimag(F)
+        call grad2d(grid, work, gx, gz)
+
+        dF_dx = dF_dx + cmplx(0.0_real64, gx, kind=real64)
+        dF_dz = dF_dz + cmplx(0.0_real64, gz, kind=real64)
+
+    end subroutine grad2d_complex
+    
+    ! -------------------------------------------------------------------------
+    subroutine grad3d(grid, F, dF_dx, dF_dy, dF_dz)
         type(spectral_grid_t), intent(inout) :: grid 
         type(Domain_Type), intent(in) :: domain
         real(real64), intent(inout) :: F(domain%nx, domain%ny, domain%nz)
@@ -88,6 +153,7 @@ module spectral_operators
         
     end subroutine grad3d
     
+    ! -------------------------------------------------------------------------
     subroutine free_spectral_grid(grid)
         type(spectral_grid_t), intent(inout) :: grid
         if (c_associated(grid%plan_fwd))   call fftw_destroy_plan(grid%plan_fwd)
