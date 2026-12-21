@@ -18,47 +18,44 @@ module spectral_operators
     ! -------------------------------------------------------------------------
     contains
     
-    subroutine init_spectral_grid(grid, nx, ny, nz, dx, dy, dz)
+    subroutine init_spectral_grid(grid, domain)
         type(spectral_grid_t), intent(inout) :: grid 
-        integer, intent(in) :: nx, ny, nz
-        real(real64), intent(in) :: dx, dy, dz
+        type(Domain_Type), intent(in) :: domain
         
         real(real64), allocatable, target :: dummy_in(:,:,:), dummy_out(:,:,:)
-        real(real64), parameter :: PI = 3.14159265358979323846_real64
         integer :: i,j,k
         
-        grid%nx = nx; grid%ny = ny; grid%nz = nz
         grid%nkx = nx / 2 + 1
-        grid%inv_n_total = 1.0_real64 / real(nx * ny * nz, real64) 
+        grid%inv_n_total = 1.0_real64 / real(domain%nx * domain%ny * domain%nz, real64) 
         
-        allocate(grid%kx(grid%nkx), grid%ky(ny), grid%kz(nz))
-        allocate(grid%F_hat(grid%nkx, ny, nz))
-        allocate(grid%dFx_hat(grid%nkx, ny, nz))
-        allocate(grid%dFy_hat(grid%nkx, ny, nz))
-        allocate(grid%dFz_hat(grid%nkx, ny, nz))
+        allocate(grid%kx(grid%nkx), grid%%ky(domain%ny), grid%kz(domain%nz))
+        allocate(grid%F_hat(grid%nkx, domain%ny, domain%nz))
+        allocate(grid%dFx_hat(grid%nkx, domain%ny, domain%nz))
+        allocate(grid%dFy_hat(grid%nkx, domain%ny, domain%nz))
+        allocate(grid%dFz_hat(grid%nkx, domain%ny, domain%nz))
         
         do i = 1,grid%nkx 
             grid%kx(i) = 2.0_real64 * PI * real(i - 1, real64) / &
-                                    (real(nx, real64) * dx)
+                                    (real(domain%nx, real64) * domain%dx)
         end do
-        do j = 1,ny
+        do j = 1,domain%ny
             grid%ky(j) = merge( 2.0_real64 * PI * real(j - 1, real64), &
-                                2.0_real64 * PI * real(j - 1 - ny, real64), &
+                                2.0_real64 * PI * real(j - 1 - domain%ny, real64), &
                                 j <= ny/2 + 1) / &
-                                    (real(ny, real64) * dy )
+                                    (real(domain%ny, real64) * domain%dy )
         end do
-        do k = 1,nz
+        do k = 1,domain%nz
             grid%kz(k) = merge( 2.0_real64 * PI * real(k - 1, real64), &
-                                2.0_real64 * PI * real(k - 1 - nz, real64), &
-                                k <= nz/2 + 1 ) / &
-                                    (real(nz, real64) * dz )
+                                2.0_real64 * PI * real(k - 1 - domain%nz, real64), &
+                                k <= domain%nz/2 + 1 ) / &
+                                    (real(domain%nz, real64) * domain%dz )
         end do
         
         allocate(dummy_in(nx, ny, nz), dummy_out(nx, ny, nz) )
         grid%plan_fwd = fftw_plan_dft_r2c_3d(nz, ny, nx, dummy_in, grid%F_hat, FFTW_ESTIMATE)
-        grid%plan_bwd_x = fftw_plan_dft_c2r_3d(nz, ny, nx, grid%dFx_hat, dummy_out, FFTW_ESTIMATE)
-        grid%plan_bwd_y = fftw_plan_dft_c2r_3d(nz, ny, nx, grid%dFy_hat, dummy_out, FFTW_ESTIMATE)
-        grid%plan_bwd_z = fftw_plan_dft_c2r_3d(nz, ny, nx, grid%dFz_hat, dummy_out, FFTW_ESTIMATE)
+        grid%plan_bwd_x = fftw_plan_dft_c2r_3d(domain%nz, domain%ny, domain%nx, grid%dFx_hat, dummy_out, FFTW_ESTIMATE)
+        grid%plan_bwd_y = fftw_plan_dft_c2r_3d(domain%nz, domain%ny, domain%nx, grid%dFy_hat, dummy_out, FFTW_ESTIMATE)
+        grid%plan_bwd_z = fftw_plan_dft_c2r_3d(domain%nz, domain%ny, domain%nx, grid%dFz_hat, dummy_out, FFTW_ESTIMATE)
         deallocate(dummy_in, dummy_out)
         
     end subroutine init_spectral_grid
@@ -125,19 +122,19 @@ module spectral_operators
     ! -------------------------------------------------------------------------
     subroutine grad3d(grid, F, dF_dx, dF_dy, dF_dz)
         type(spectral_grid_t), intent(inout) :: grid 
-        real(real64), intent(inout) :: F(grid%nx, grid%ny, grid%nz)
-        real(real64), intent(out) :: dF_dx(grid%nx, grid%ny, grid%nz)
-        real(real64), intent(out) :: dF_dy(grid%nx, grid%ny, grid%nz)
-        real(real64), intent(out) :: dF_dz(grid%nx, grid%ny, grid%nz)
+        type(Domain_Type), intent(in) :: domain
+        real(real64), intent(inout) :: F(domain%nx, domain%ny, domain%nz)
+        real(real64), intent(out) :: dF_dx(domain%nx, domain%ny, domain%nz)
+        real(real64), intent(out) :: dF_dy(domain%nx, domain%ny, domain%nz)
+        real(real64), intent(out) :: dF_dz(domain%nx, domain%ny, domain%nz)
         
-        complex(real64), parameter :: imag_unit = (0.0_real64, 1.0_real64)
         integer :: i,j,k
         
         call fftw_execute_dft_r2c(grid%plan_fwd, F, grid%F_hat)
         
         !$omp parallel do collapse(3) private(i,j,k) 
-        do k = 1, grid%nz
-            do j = 1, grid%ny
+        do k = 1, domain%nz
+            do j = 1, domain%ny
                 do i = 1, grid%nkx
                     grid%dFx_hat(i, j, k) = (imag_unit * grid%kx(i) * &
                             grid%inv_n_total) * grid%F_hat(i,j,k )
